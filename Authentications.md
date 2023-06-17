@@ -12,13 +12,13 @@ you can create machine credentials with the command
 
 ( -f is optional, but without it you will remove your defaults credentials )
 ```typescript
-const watcherClient = new WatcherClient({  
-  url: "https://crowdsec.lan",  
-  auth: {  
-	  machineID: "node-watcher",  
-	  password: "myPassword"  
-  }
-});  
+const watcherClient = new WatcherClient({
+    url: 'https://crowdsec.lan',
+    auth: {
+        machineID: 'node-watcher',
+        password: 'myPassword'
+    }
+});
 await watcherClient.login();
 ```
 
@@ -29,12 +29,12 @@ you can create an api key with the command
 `cscli bouncers add MyBouncerName -k myApiKey`
 
 ```typescript
-const client = new BouncerClient({  
-  url: "https://crowdsec.lan",  
-  auth: {  
-	  apiKey: "myApiKey"
-  }
-});  
+const client = new BouncerClient({
+    url: 'https://crowdsec.lan',
+    auth: {
+        apiKey: 'myApiKey'
+    }
+});
 await client.login();
 ```
 
@@ -44,26 +44,26 @@ you can read more here to setup TLS authentication : https://docs.crowdsec.net/d
 
 ```typescript
 //create watcher
-const watcher = new WatcherClient({  
-  url: "https://crowdsec.lan",  
-  auth: {  
-	  cert: fs.readFileSync('agent.pem'),  
-	  key: fs.readFileSync('agent-key.pem'),  
-	  ca: fs.readFileSync('inter.pem')  
-  }
-});  
-  
+const watcher = new WatcherClient({
+    url: "https://crowdsec.lan",
+    auth: {
+        cert: fs.readFileSync('agent.pem'),
+        key: fs.readFileSync('agent-key.pem'),
+        ca: fs.readFileSync('inter.pem')
+    }
+});
+
 await watcher.login();
 
 //create bouncer
-const client = new BouncerClient({  
-  url: "https://crowdsec.lan",    
-  auth: {  
-	  cert: fs.readFileSync(path.join(TLSPath, 'bouncer.pem')),  
-	  key: fs.readFileSync(path.join(TLSPath, 'bouncer-key.pem')),  
-	  ca: fs.readFileSync(path.join(TLSPath, 'inter.pem'))  
-  }
-});  
+const client = new BouncerClient({
+    url: "https://crowdsec.lan",
+    auth: {
+        cert: fs.readFileSync(path.join(TLSPath, 'bouncer.pem')),
+        key: fs.readFileSync(path.join(TLSPath, 'bouncer-key.pem')),
+        ca: fs.readFileSync(path.join(TLSPath, 'inter.pem'))
+    }
+});
 await client.login();
 ```
 
