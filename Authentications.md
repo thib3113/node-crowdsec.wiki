@@ -22,7 +22,7 @@ const watcherClient = new WatcherClient({
 await watcherClient.login();
 ```
 
-### Api Key
+## Api Key
 this authentication is reserved to bouncers
 
 you can create an api key with the command 
@@ -38,7 +38,7 @@ const client = new BouncerClient({
 await client.login();
 ```
 
-### TLS authentication
+## TLS authentication
 this kind of authentication allow to authenticate watcher or bouncer without manual actions . 
 you can read more here to setup TLS authentication : https://docs.crowdsec.net/docs/local_api/tls_auth/ 
 
@@ -66,3 +66,7 @@ const client = new BouncerClient({
 });  
 await client.login();
 ```
+
+---
+
+Obviously, the command will force the password in this examples ... please use strong password, or let cscli generate them
