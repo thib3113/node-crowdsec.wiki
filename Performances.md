@@ -1,64 +1,83 @@
-A little point about performances .
+# Performances
 
-looping on decisions can be time consuming, and will block the event loop . 
-So, we choose to be slower, but to unblock the event loop . 
+## Why the client yields to the event loop
 
+Looping over decisions can be expensive, and a long synchronous loop blocks the
+Node.js event loop. The client chooses to be a little slower in wall-clock time
+but to leave the event loop free, so your HTTP server keeps serving requests.
 
-## Examples
+### Example 1: a blocking loop
 
-Here is an example : 
 ```typescript
-// example 1 a promise containing a loop
+// not awaited on purpose
 const fn = async () => {
-  console.log('start loop');
-  console.time('loop');
-  for (let i = 0; i < 1e5; i++) {
-  }
-  console.timeEnd('loop');
-}
+    console.log('start loop');
+    console.time('loop');
+    for (let i = 0; i < 1e5; i++) {
+        // do something
+    }
+    console.timeEnd('loop');
+};
 
-// we don't await fn
 fn();
 console.log('do other things');
 ```
-will log : 
-```
+
+Logs:
+
+```text
 start loop
 loop: 0.779052734375 ms
 do other things
 ```
-your node app is totally blocked waiting the loop to end
 
+`do other things` only appears after the loop: the app is blocked while the
+loop runs.
 
-here is another example : 
+### Example 2: yielding with `setImmediate`
+
 ```typescript
-// example 2 a promise containing a loop, calling setImmediate
+import { setImmediate as setImmediatePromise } from 'node:timers/promises';
 
+// not awaited on purpose
 const fn = async () => {
-  console.log('start loop');
-  console.time('loop');
-  for (let i = 0; i < 1e5; i++) {
-    await setImmediatePromise();
-  }
-  console.timeEnd('loop');
-}
-
-//just to call setImmediate in async context
-const setImmediatePromise = () => {
-    return new Promise<void>((resolve) => {
-        setImmediate(() => resolve());
-    });
+    console.log('start loop');
+    console.time('loop');
+    for (let i = 0; i < 1e5; i++) {
+        await setImmediatePromise();
+    }
+    console.timeEnd('loop');
 };
 
-// we don't await fn
 fn();
 console.log('do other things');
 ```
 
-will log : 
-```
+Logs:
+
+```text
 start loop
 do other things
 loop: 5852.944091796875 ms
 ```
-yesn the loop is much slower ... but, it doesn't froze your app, and you can do other async things
+
+The loop takes much longer, but the app stays responsive and other async work
+can run in between iterations.
+
+## Bouncer lookups
+
+The bouncer does **not** scan every decision on each request. Decisions from the
+stream are inserted into an in-memory numeric prefix index; a lookup walks up
+the active mask lengths (`/32`, `/24`, ...) and stops at the first match. A `/32`
+hit is a single map lookup, which keeps request handling fast even with tens of
+thousands of decisions.
+
+See [ADR-0002](https://github.com/thib3113/node-crowdsec/blob/main/docs/adr/0002-bouncer-decision-store.md)
+for the design, measurements and alternatives.
+
+## Stream and live mode
+
+The decision stream is polled at `interval` (client) or `pollingInterval`
+(middleware), 10 seconds by default. On a local miss, the optional live mode
+checks the LAPI in the background and never delays the current request. See
+[HTTP middleware](HTTP-Middleware).
